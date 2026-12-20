@@ -1,7 +1,7 @@
 import os
 import asyncio
 from aiogram import Bot, Dispatcher
-from aiogram.types import Message, FSInputFile
+from aiogram.types import Message, FSInputFile, InlineKeyboardMarkup, InlineKeyboardButton
 from aiogram.filters import CommandStart
 from aiohttp import web
 
@@ -15,14 +15,16 @@ async def start(message: Message):
     text = (
         "👋 Привет! Рад познакомиться!\n\n"
         "Я недавно приехал в Россию и хочу познакомиться с русскими друзьями.\n\n"
-        "Если хочешь познакомиться со мной, напиши мне в личные сообщения 👇\n"
-        "@sella081400"
+        "Если хочешь познакомиться со мной, нажми на кнопку ниже 👇"
     )
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="💬 Написать мне", url="https://t.me/sella081400")]
+    ])
     try:
         video = FSInputFile(video_path)
-        await message.answer_video(video=video, caption=text)
+        await message.answer_video(video=video, caption=text, reply_markup=keyboard)
     except Exception:
-        await message.answer(text)
+        await message.answer(text, reply_markup=keyboard)
 
 async def handle(request):
     return web.Response(text="Bot is running!")
