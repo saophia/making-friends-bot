@@ -1,32 +1,40 @@
 import os
-from aiogram import Bot, Dispatcher, types
-from aiogram.filters import Command
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 import asyncio
+from aiogram import Bot, Dispatcher
+from aiogram.types import Message, FSInputFile
+from aiogram.filters import CommandStart
+from aiohttp import web
 
 TOKEN = os.getenv("BOT_TOKEN")
-MY_USERNAME = "sella081400"
-
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-@dp.message(Command("start"))
-async def start(message: types.Message):
-    keyboard = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="💬 Написать мне в личку", url=f"https://t.me/{MY_USERNAME}")]
-    ])
-    caption = (
-        "Приятно познакомиться! ✨\n\n"
-        "Я только что приехала в Россию.\n"
-        "Хочу познакомиться с друзьями из России.\n"
-        "Если хочешь познакомиться со мной, напиши мне в личные сообщения. 💬\n"
-        "Я обязательно отвечу."
+@dp.message(CommandStart())
+async def start(message: Message):
+    video_path = "welcome.MP4"
+    text = (
+        "👋 Привет! Рад познакомиться!\n\n"
+        "Я недавно приехал в Россию и хочу познакомиться с русскими друзьями.\n\n"
+        "Если хочешь познакомиться со мной, напиши мне в личные сообщения 👇\n"
+        "@sella081400"
     )
-    video = types.FSInputFile("welcome.MP4")
-    await message.answer_video(video=video, caption=caption, reply_markup=keyboard)
+    try:
+        video = FSInputFile(video_path)
+        await message.answer_video(video=video, caption=text)
+    except Exception:
+        await message.answer(text)
+
+async def handle(request):
+    return web.Response(text="Bot is running!")
 
 async def main():
-    print("机器人已启动...")
+    app = web.Application()
+    app.router.add_get("/", handle)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.getenv("PORT", "10000"))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
