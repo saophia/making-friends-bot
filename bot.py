@@ -22,7 +22,7 @@ async def start(message: types.Message):
         "Если хочешь познакомиться со мной, напиши мне в личные сообщения. 💬\n"
         "Я обязательно отвечу."
     )
-    video = types.FSInputFile("welcome.mp4")
+    video = types.FSInputFile("welcome.MP4")
     await message.answer_video(video=video, caption=caption, reply_markup=keyboard)
 
 async def main():
